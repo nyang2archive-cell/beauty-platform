@@ -103,7 +103,8 @@
         { id: 'c2', topicId: 't6', format: 'carousel', stage: 'review', campaign: 'k1', assignee: 'sa', publishDate: after(6), links: { figma: 'https://www.figma.com/', capcut: '' },
           comments: [{ by: 'jm', text: '가격대(2만 원대)를 표지에 꼭 넣어 주세요.', at: ago(0) }] },
         { id: 'c4', topicId: 't6', format: 'reels', stage: 'approved', campaign: 'k1', assignee: 'hr', publishDate: after(10), links: { figma: '', capcut: '' }, comments: [] },
-        { id: 'c3', topicId: 't7', format: 'blog', stage: 'plan', campaign: 'k2', assignee: 'me', publishDate: '', links: { figma: '', capcut: '' }, comments: [] }
+        { id: 'c3', topicId: 't7', format: 'blog', stage: 'review', campaign: 'k2', assignee: 'me', publishDate: '', links: { figma: '', capcut: '', notion: '' },
+          comments: [{ by: 'jm', text: 'Notion으로 불러와서 문서에서 같이 볼게요. 소제목 2는 조금 더 짧게!', at: ago(0) }] }
       ],
       brand: {
         name: 'SOFTDEW',

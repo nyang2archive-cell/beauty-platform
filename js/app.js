@@ -419,6 +419,7 @@
       '<div class="kc-top">' + fmtBadge(c.format) + (c.publishDate ? '<span class="due' + (diffDays(c.publishDate) <= 3 && !c.published ? ' soon' : '') + '">' + (c.published ? '발행 완료' : dday(c.publishDate)) + '</span>' : '<span class="due none">발행일 미정</span>') + '</div>' +
       '<h5>' + esc(c.title) + '</h5>' +
       (camp ? '<small class="kc-camp">' + esc(camp.name) + '</small>' : '') +
+      (c.format === 'blog' && c.stage === 'review' ? '<div class="kc-links">' + linkChip('Notion', c.links.notion) + '</div>' : '') +
       (c.stage === 'production' ? '<div class="kc-links">' + linkChip('Figma', c.links.figma) + linkChip('CapCut', c.links.capcut) + '</div>' : '') +
       '<div class="kc-meta">' + avatar(c.assignee) + '<span>' + esc(team(c.assignee).name) + '</span><span>💬 ' + c.comments.length + '</span>' +
         '<span class="kc-move"><button data-act="move" data-id="' + c.id + '" data-v="-1" ' + (si === 0 ? 'disabled' : '') + ' aria-label="이전 단계로">←</button><button data-act="move" data-id="' + c.id + '" data-v="1" ' + (si === 3 ? 'disabled' : '') + ' aria-label="다음 단계로">→</button></span></div>' +
@@ -449,6 +450,12 @@
             '<label class="fld"><span>채널</span><select data-field="channel">' + ['인스타그램', '유튜브 쇼츠', '틱톡', '블로그'].map(x => '<option' + (x === c.channel ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></label>' +
             '<label class="fld"><span>캠페인</span><select data-field="campaign"><option value="">없음</option>' + S.campaigns.map(k => '<option value="' + k.id + '"' + (k.id === c.campaign ? ' selected' : '') + '>' + esc(k.name) + '</option>').join('') + '</select></label>' +
           '</div></section>' +
+          (c.format === 'blog' ? '<section class="dr-sec notion-sec' + (c.stage === 'review' ? ' hl' : '') + '"><h4>📓 Notion으로 불러와 검토하기</h4>' +
+            '<p class="tiny muted">블로그 초안을 Notion 문서로 옮겨 팀이 문서에서 바로 읽고 댓글을 달아요. 실제 연동이 아니라 복사 · 파일로 옮기는 방식이에요.</p>' +
+            '<div class="dr-actions"><button class="btn primary sm" data-act="notion-copy" data-id="' + c.id + '">📋 Notion용으로 복사</button><button class="btn sm" data-act="notion-md" data-id="' + c.id + '">⬇ Markdown 파일 받기</button></div>' +
+            '<ol class="notion-steps"><li>복사한 뒤 Notion 새 페이지에 붙여넣으면 제목 · 소제목 · 목록이 그대로 들어가요. (또는 Notion ‘가져오기 → Markdown’에 파일 올리기)</li><li>만든 Notion 페이지 주소를 아래에 붙여 두면 팀이 카드에서 바로 열어요.</li></ol>' +
+            toolRow('Notion', 'notion', c.links.notion, 'https://www.notion.so/', '블로그 검토 문서') +
+          '</section>' : '') +
           '<section class="dr-sec"><h4>제작 도구 링크</h4><p class="tiny muted">실제 연동이 아니라, 작업 파일 주소를 모아 두는 기능이에요.</p>' +
             toolRow('Figma', 'figma', c.links.figma, 'https://www.figma.com/', '디자인 · 캐러셀') +
             toolRow('CapCut', 'capcut', c.links.capcut, 'https://www.capcut.com/', '릴스 · 숏폼 편집') +
@@ -469,6 +476,25 @@
   const toolRow = (n, key, val, home, sub) => '<div class="tool-row"><span class="tool-ic ti-' + key + '">' + n.slice(0, 1) + '</span><div><b>' + n + '</b><small>' + sub + '</small></div>' +
     '<input type="url" data-field="links.' + key + '" value="' + esc(val) + '" placeholder="작업 파일 주소 붙여넣기" aria-label="' + n + ' 링크">' +
     (val ? '<a class="btn sm" href="' + esc(val) + '" target="_blank" rel="noopener">열기 ↗</a>' : '<a class="btn sm ghost" href="' + home + '" target="_blank" rel="noopener">' + n + ' 열기 ↗</a>') + '</div>';
+
+  /* Notion 붙여넣기 · 가져오기용 Markdown */
+  function blogMarkdown(c) {
+    const p = c.plan || {}, camp = campOf(c.campaign);
+    return [
+      '# ' + c.title, '',
+      '> ' + (p.hook || ''), '',
+      '- 상태: ' + STAGES[stageIdx(c.stage)].ko + ' · 담당: ' + team(c.assignee).name + (c.publishDate ? ' · 발행일: ' + fmtMD(c.publishDate) : '') + (camp ? ' · 캠페인: ' + camp.name : ''),
+      '- 생성: ' + (p.model || 'AI') + ' (예시 데이터)', ''
+    ].concat((p.structure || []).map(s => '## ' + s.label + '\n\n' + s.text + '\n'))
+      .concat(['## 요약 · 미리보기 문구', '', p.caption || '', '', '## 제작 방향', '']
+        .concat((p.direction || []).map(d => '- ' + d))
+        .concat(['', '## 해시태그', '', (p.hashtags || []).join(' '), '', '## 검토 체크리스트', '', '- [ ] 사실 · 성분 표현 확인', '- [ ] 금지 표현 없음', '- [ ] 브랜드 말투 맞음', '- [ ] 이미지 · 출처 확인']))
+      .join('\n');
+  }
+  function copyText(t) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t);
+    return new Promise((ok, no) => { const a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); try { document.execCommand('copy') ? ok() : no(); } catch (e) { no(e); } a.remove(); });
+  }
 
   function openDrawer(id) {
     const c = S.contents.find(x => x.id === id);
@@ -624,9 +650,21 @@
         caption: $('#r-caption').value,
         structure: r.structure.map((s, i) => ({ label: s.label, text: document.querySelector('[data-si="' + i + '"]').value }))
       });
-      const c = { id: uid('c'), topicId: st.topicId, format: st.format, stage: el.dataset.v, campaign: st.campaign, assignee: 'me', publishDate: '', links: { figma: '', capcut: '' }, comments: [], title: plan.title, plan, channel: st.format === 'blog' ? '블로그' : '인스타그램', published: false, createdAt: today() };
+      const c = { id: uid('c'), topicId: st.topicId, format: st.format, stage: el.dataset.v, campaign: st.campaign, assignee: 'me', publishDate: '', links: { figma: '', capcut: '', notion: '' }, comments: [], title: plan.title, plan, channel: st.format === 'blog' ? '블로그' : '인스타그램', published: false, createdAt: today() };
       S.contents.unshift(c); st.result = null; save(); rerender();
-      toast(el.dataset.v === 'review' ? '📨 검토를 요청했어요. 승인 보드의 ‘검토’ 칸에서 확인해요' : '💾 기획안을 저장했어요. 승인 보드의 ‘기획’ 칸에 있어요', '#/board', '보드에서 보기');
+      toast(el.dataset.v === 'review' ? (st.format === 'blog' ? '📨 검토를 요청했어요. 카드를 열어 Notion으로 불러와 검토할 수 있어요' : '📨 검토를 요청했어요. 승인 보드의 ‘검토’ 칸에서 확인해요') : '💾 기획안을 저장했어요. 승인 보드의 ‘기획’ 칸에 있어요', '#/board', '보드에서 보기');
+    },
+    'notion-copy'(el) {
+      const c = S.contents.find(x => x.id === el.dataset.id); if (!c) return;
+      copyText(blogMarkdown(c)).then(() => toast('📋 복사했어요. Notion 새 페이지에 붙여넣으면 블로그 초안이 문서로 들어가요', 'https://www.notion.so/', 'Notion 열기'))
+        .catch(() => toast('복사하지 못했어요. ‘Markdown 파일 받기’로 옮겨 주세요'));
+    },
+    'notion-md'(el) {
+      const c = S.contents.find(x => x.id === el.dataset.id); if (!c) return;
+      const url = URL.createObjectURL(new Blob([blogMarkdown(c)], { type: 'text/markdown;charset=utf-8' }));
+      const a = document.createElement('a'); a.href = url; a.download = c.title.replace(/[\\/:*?"<>|]/g, '').slice(0, 60) + '.md';
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast('⬇ Markdown 파일을 받았어요. Notion ‘가져오기 → Markdown’에 올리면 돼요');
     },
     open(el) { openDrawer(el.dataset.id); },
     close() { closeDrawer(); },

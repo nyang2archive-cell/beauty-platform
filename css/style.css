@@ -375,6 +375,10 @@ pre.cap{font-family:var(--sans);white-space:pre-wrap;font-size:13px;color:var(--
 .tool-ic{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-weight:800;color:#fff}
 .ti-figma{background:linear-gradient(135deg,#F24E1E,#A259FF)}
 .ti-capcut{background:#161314}
+.ti-notion{background:#fff;color:#161314;border:1.5px solid #161314;font-family:Georgia,serif}
+.notion-sec.hl{background:var(--pink-50);border:1px solid var(--pink-300);border-radius:12px;padding:16px}
+.notion-sec .dr-actions{margin:10px 0 8px}
+.notion-steps{font-size:12px;color:var(--ink-2);padding-left:18px;display:flex;flex-direction:column;gap:3px;margin-bottom:6px}
 .comments{display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
 .comments li{display:flex;gap:10px}
 .comments li > div{flex:1;background:var(--pink-50);border-radius:4px 12px 12px 12px;padding:8px 12px}

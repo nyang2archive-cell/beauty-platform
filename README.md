@@ -13,7 +13,7 @@
 | Marketing Calendar | 월간 캘린더: 올리브영 세일 · 커머스 프로모션 · 브랜드 행사 · 발행 계획, 일정 추가 |
 | Topic Inbox | 소재 카드 채택 / 보류 / 다시 검토, 직접 추가 |
 | Content Studio | 채택한 소재 → 캐러셀 · 릴스 · 블로그 기획안 (카피 · 구성 · 제작 방향). 지금은 예시 AI(목업) |
-| Approval & Production | 기획 → 검토 → 승인 → 제작 칸반, 코멘트, 발행일, Figma · CapCut 링크 |
+| Approval & Production | 기획 → 검토 → 승인 → 제작 칸반, 코멘트, 발행일, Figma · CapCut 링크, 블로그 초안은 Notion으로 불러와 검토 (복사 · Markdown 파일) |
 | Brand Workspace | 철학 · 타깃 · 제품 · 경쟁사 · 디자인 가이드 · 말투 → AI 기획에 반영 |
 
 상태는 브라우저의 `localStorage`에 저장돼요. 사이드바의 **예시 데이터 초기화**로 처음 상태로 돌아가요.
